@@ -6,14 +6,15 @@ import tkinter as tk
 from PIL import Image, ImageTk
 import threading
 import time
+import os
 
 # --- CONFIGURACIÓN ---
-TOKEN = "7871363448:AAH3ohp0dKU6S7RiThGbbx8oLiy_LLSEEZQ"
-CHAT_ID = "8277533417"
+TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
+CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
 pytesseract.pytesseract.tesseract_cmd = r'C:\Program Files\Tesseract-OCR\tesseract.exe'
-url_camara = "http://192.168.1.8:8080/shot.jpg"
-residentes = ["ABC123", "UNAD26", "AGH430"]
-
+url_camara = os.getenv("CAMERA_URL", "http://127.0.0.1:8080/shot.jpg")
+with open("residentes.txt", encoding="utf-8") as archivo:
+    residentes = {line.strip().upper() for line in archivo if line.strip()}
 class AppSenderosZipa:
     def __init__(self, root):
         self.root = root
@@ -67,9 +68,17 @@ class AppSenderosZipa:
         self.lbl_placa.config(text="---", fg="yellow")
 
     def enviar_telegram(self, msg):
+        if not TOKEN or not CHAT_ID:
+            print("Telegram no configurado: define TELEGRAM_BOT_TOKEN y TELEGRAM_CHAT_ID.")
+            return
         try:
-            requests.get(f"https://api.telegram.org/bot{TOKEN}/sendMessage?chat_id={CHAT_ID}&text={msg}", timeout=5)
-        except: pass
+            requests.post(
+                f"https://api.telegram.org/bot{TOKEN}/sendMessage",
+                data={"chat_id": CHAT_ID, "text": msg},
+                timeout=10,
+            ).raise_for_status()
+        except requests.RequestException as error:
+            print(f"No se pudo enviar la notificación de Telegram: {error}")
 
     def proceso(self):
         while self.monitoreo_activo:
