@@ -1,40 +1,61 @@
-# Senderos del Zipa - Sistema de Seguridad Vehicular (Prototipo TRL5)
+# Senderos del Zipa — Vehicle Access Control Prototype
 
-## Descripcion del Proyecto
-Este repositorio contiene el desarrollo ingenieril del sistema "Senderos del Zipa", un prototipo funcional diseñado para la automatizacion del control de acceso vehicular en conjuntos residenciales. El sistema integra Vision Artificial y conectividad en la nube para fortalecer la seguridad perimetral mediante la identificacion automatica de placas.
+A Python-based academic prototype exploring automated vehicle access control for residential communities through license-plate image processing and remote notifications.
 
-Este desarrollo corresponde a la Fase 4 (Componente Practico) del curso Proyecto de Grado de la UNAD.
+## Overview
+The prototype combines local image processing with a notification workflow:
+- **Computer vision:** OpenCV-based image processing.
+- **Optical character recognition:** Tesseract OCR through pytesseract.
+- **Resident lookup:** comparison of recognized plate text against a local resident list.
+- **User interface:** desktop interface built with Tkinter.
+- **Notifications:** Telegram Bot API integration for remote alerts.
 
-## Arquitectura Tecnica (Edge-Cloud)
-El sistema opera bajo un modelo de computacion distribuida:
-- Capa Edge: Procesamiento local en Python mediante la libreria OpenCV y el motor de OCR Tesseract para el reconocimiento de placas en tiempo real.
-- Capa Cloud: Integracion con la API de Telegram para el envio de alertas instantaneas y registros de acceso a dispositivos moviles de forma remota.
+Developed as part of the Systems Engineering degree project at Universidad Nacional Abierta y a Distancia (UNAD).
 
-## Funcionalidades Principales
-- Reconocimiento de Placas: Procesamiento de caracteres alfanumericos mediante filtros de umbralizacion y procesamiento digital de imagenes.
-- Validacion de Residentes: Contraste inmediato de la placa detectada con una base de datos local (residentes.txt).
-- Pausa de Confirmacion: El sistema realiza una detencion logica de 3 segundos al detectar una coincidencia para garantizar la trazabilidad visual y el envio de datos.
-- Alertas en Tiempo Real: Notificaciones diferenciadas (Acceso Autorizado / Alerta de Sospechoso) enviadas a traves de un bot de Telegram.
+## Architecture
+1. **Video/image input** — receives frames from a configured camera or IP Webcam source.
+2. **Image processing** — applies image-processing operations to improve plate-text extraction.
+3. **OCR** — attempts to extract alphanumeric plate text with Tesseract.
+4. **Local validation** — checks the extracted value against the configured resident dataset.
+5. **Notification** — sends an event notification through Telegram when the integration is configured.
 
-## Requisitos de Instalacion
-Para ejecutar el prototipo en un entorno local, se requiere:
-1. Python 3.10 o superior.
-2. Tesseract OCR instalado en el sistema (ruta por defecto: C:\Program Files\Tesseract-OCR).
-3. Instalacion de dependencias mediante el comando:
+## Technology stack
+Python 3 · OpenCV · Tesseract OCR · pytesseract · Pillow · Requests · NumPy · Tkinter · Telegram Bot API.
+
+## Setup
+1. Install Python 3.10 or later.
+2. Install Tesseract OCR and ensure the executable is available on your system PATH.
+3. Install the Python dependencies used by the application:
    pip install opencv-python pytesseract pillow requests numpy
+4. Configure the video source and local data file using your own test environment.
+5. Review the security notes below before running the prototype.
 
-## Instrucciones de Uso
-1. Configurar la direccion IP de la fuente de video (IP Webcam) en el script principal.
-2. Validar que las credenciales de la API de Telegram (Token y Chat ID) sean correctas.
-3. Ejecutar el script principal:
-   python codigo2.py
+## Security notice
+**Do not publish bot tokens, chat identifiers, passwords, camera credentials, private IP addresses or real resident information.** A previous version of this project contained a Telegram credential in source code. That credential must be revoked and replaced by its owner; deleting it from the latest file alone does not remove it from Git history.
 
-## Informacion Academica
-- Institucion: Universidad Nacional Abierta y a Distancia (UNAD)
-- Curso: Proyecto de Grado
-- Fase: 4 - Desarrollo de la propuesta ingenieril
-- Nivel de Madurez Tecnologica: TRL5 (Prototipo validado en entorno relevante)
-- Autor: Edwin Fernando Ochoa Arenas
+The application code must be updated to read Telegram credentials from environment variables before enabling notifications. Do not add real credentials to this repository.
+
+Use synthetic resident records and test images only. Do not upload residents' personal data or identifiable vehicle images.
+
+## Limitations and future improvements
+This is an academic prototype, not a production-ready access-control or security product. Further engineering work should include:
+- Secure configuration through environment variables.
+- Thread-safe Tkinter updates using the main event loop.
+- Robust exception handling and structured logging.
+- Separation of interface, OCR, validation and notification modules.
+- Persistent, access-controlled storage and audit trails.
+- Evaluation of OCR accuracy under different lighting, angles and image quality.
+- Privacy, consent and retention controls for images and resident records.
+
+## Academic context
+- **Institution:** Universidad Nacional Abierta y a Distancia (UNAD)
+- **Program:** Systems Engineering
+- **Project:** Senderos del Zipa
+- **Type:** Academic prototype
+
+## Author
+**Edwin Fernando Ochoa Arenas**  
+[GitHub profile](https://github.com/edwinfernandoochoaarenas-maker)
 
 ---
-Este proyecto se entrega como evidencia del componente practico y cumplimiento de la metodologia ingenieril propuesta en el documento maestro.
+*Educational prototype. Do not deploy in a real residential security environment without a complete security, privacy and reliability review.*
