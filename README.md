@@ -1,61 +1,85 @@
 # Senderos del Zipa — Vehicle Access Control Prototype
 
-A Python-based academic prototype exploring automated vehicle access control for residential communities through license-plate image processing and remote notifications.
+Python academic prototype for exploring vehicle access control using image processing, OCR and remote event notifications.
 
-## Overview
-The prototype combines local image processing with a notification workflow:
-- **Computer vision:** OpenCV-based image processing.
-- **Optical character recognition:** Tesseract OCR through pytesseract.
-- **Resident lookup:** comparison of recognized plate text against a local resident list.
-- **User interface:** desktop interface built with Tkinter.
-- **Notifications:** Telegram Bot API integration for remote alerts.
+## Project structure
 
-Developed as part of the Systems Engineering degree project at Universidad Nacional Abierta y a Distancia (UNAD).
+```text
+.
+├── codigo2.py              # Main Tkinter application
+├── residentes.txt          # Synthetic test plate list; replace with safe test data
+├── requirements.txt        # Python dependencies
+├── .env.example            # Configuration template (copy to .env)
+├── diagnostics/
+│   ├── README.md
+│   ├── camara.py           # Local webcam check
+│   └── conexion.py         # IP-camera connectivity check
+└── README.md
+```
 
-## Architecture
-1. **Video/image input** — receives frames from a configured camera or IP Webcam source.
-2. **Image processing** — applies image-processing operations to improve plate-text extraction.
-3. **OCR** — attempts to extract alphanumeric plate text with Tesseract.
-4. **Local validation** — checks the extracted value against the configured resident dataset.
-5. **Notification** — sends an event notification through Telegram when the integration is configured.
+## Features and architecture
 
-## Technology stack
+1. **Image input:** obtains frames from a configured camera endpoint.
+2. **Computer vision:** uses OpenCV to crop and preprocess the plate region.
+3. **OCR:** Tesseract/pytesseract extracts candidate alphanumeric text.
+4. **Local validation:** compares the recognized text against the local test list.
+5. **Notifications:** sends event messages through the Telegram Bot API when credentials are configured.
+6. **Desktop interface:** Tkinter displays the camera feed and recognition status.
+
+## Technology
+
 Python 3 · OpenCV · Tesseract OCR · pytesseract · Pillow · Requests · NumPy · Tkinter · Telegram Bot API.
 
 ## Setup
+
 1. Install Python 3.10 or later.
-2. Install Tesseract OCR and ensure the executable is available on your system PATH.
-3. Install the Python dependencies used by the application:
-   pip install opencv-python pytesseract pillow requests numpy
-4. Configure the video source and local data file using your own test environment.
-5. Review the security notes below before running the prototype.
+2. Install Tesseract OCR and ensure its executable is available. If it is installed in a non-standard location, update the path in `codigo2.py`.
+3. Install dependencies:
 
-## Security notice
-**Do not publish bot tokens, chat identifiers, passwords, camera credentials, private IP addresses or real resident information.** A previous version of this project contained a Telegram credential in source code. That credential must be revoked and replaced by its owner; deleting it from the latest file alone does not remove it from Git history.
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-The application code must be updated to read Telegram credentials from environment variables before enabling notifications. Do not add real credentials to this repository.
+4. Copy `.env.example` to `.env` and set `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` and `CAMERA_URL` in your local environment. The application reads environment variables; it does not load the .env file automatically.
+5. On Windows PowerShell, set variables for the current session, for example:
 
-Use synthetic resident records and test images only. Do not upload residents' personal data or identifiable vehicle images.
+   ```powershell
+   $env:TELEGRAM_BOT_TOKEN="your-new-token"
+   $env:TELEGRAM_CHAT_ID="your-chat-id"
+   $env:CAMERA_URL="http://your-camera-host:8080/shot.jpg"
+   python codigo2.py
+   ```
 
-## Limitations and future improvements
-This is an academic prototype, not a production-ready access-control or security product. Further engineering work should include:
-- Secure configuration through environment variables.
-- Thread-safe Tkinter updates using the main event loop.
+6. On macOS/Linux, export the same variables before running `python codigo2.py`.
+
+The diagnostic scripts in `diagnostics/` are optional and can be run independently.
+
+## Security — action required
+
+A historical version of this repository contained a Telegram bot credential in source code. The current application code has been changed to read credentials from environment variables, but **the exposed token must be revoked in BotFather and replaced before use**.
+
+Removing a secret from the latest file does not erase it from previous Git commits. After revoking the token, review whether Git history should be rewritten; that operation changes commit history and affects existing clones.
+
+Never commit `.env`, bot tokens, chat IDs, camera credentials, private IP details or real resident/vehicle data. The `.gitignore` excludes local environment files. Use synthetic test plates only.
+
+## Known limitations
+
+This is an academic prototype, not a production-ready security system. Before any real deployment, address:
+- Thread-safe Tkinter updates through the main event loop.
 - Robust exception handling and structured logging.
-- Separation of interface, OCR, validation and notification modules.
-- Persistent, access-controlled storage and audit trails.
-- Evaluation of OCR accuracy under different lighting, angles and image quality.
-- Privacy, consent and retention controls for images and resident records.
+- Modular separation of UI, camera, OCR, validation and notifications.
+- Secure and auditable storage.
+- OCR accuracy testing across lighting, angle and image-quality conditions.
+- Privacy, consent and data-retention controls.
 
 ## Academic context
-- **Institution:** Universidad Nacional Abierta y a Distancia (UNAD)
-- **Program:** Systems Engineering
-- **Project:** Senderos del Zipa
-- **Type:** Academic prototype
+
+Developed as an academic Systems Engineering project at Universidad Nacional Abierta y a Distancia (UNAD).
 
 ## Author
+
 **Edwin Fernando Ochoa Arenas**  
 [GitHub profile](https://github.com/edwinfernandoochoaarenas-maker)
 
 ---
-*Educational prototype. Do not deploy in a real residential security environment without a complete security, privacy and reliability review.*
+*Educational prototype. Not intended for production access-control or security use.*
